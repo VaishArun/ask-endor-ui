@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ask Endor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg:        #ffffff;
+    --surface:   #f5f5f5;
+    --sidebar:   #fafafa;
+    --border:    #e5e5e5;
+    --border-nav:#ede8f5;
+    --text:      #0a0a0a;
+    --primary:   #171717;
+    --muted:     #737373;
+    --dim:       #a3a3a3;
+    --teal:      hsl(177,100%,17%);
+    --teal-bg:   hsla(177,100%,17%,0.06);
+    --teal-border:hsla(177,100%,17%,0.4);
+    --green:     #16a34a;
+    --green-bg:  #f0fdf4;
+    --red:       #dc2626;
+    --red-bg:    #fef2f2;
+    --red-border:#fecaca;
+    --link:      #2563eb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── TOP NAV ─────────────────────────────────────── */
+  .nav {
+    height: 44px;
+    border-bottom: 1px solid var(--border-nav);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-docs { font-size: 13px; color: var(--muted); cursor: pointer; }
+  .nav-docs:hover { color: var(--text); }
+  .btn-ask-endor {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 6px;
+    border: 1.5px solid var(--teal);
+    background: var(--bg); color: var(--teal);
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .nav-bell { color: var(--muted); cursor: pointer; display: flex; align-items: center; }
+  .nav-bell:hover { color: var(--text); }
+
+  /* ── PAGES ───────────────────────────────────────── */
+  .page { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+  .page.active { display: flex; }
+
+  /* ── LANDING PAGE ────────────────────────────────── */
+  .landing {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    gap: 32px;
+  }
+
+  .landing-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .landing-logo .endor-mark {
+    width: 48px; height: 48px;
+    background: var(--teal-bg);
+    border: 1.5px solid var(--teal-border);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: var(--teal);
+  }
+  .landing-logo h1 {
+    font-size: 28px; font-weight: 600;
+    color: var(--text); letter-spacing: -0.5px;
+  }
+  .landing-logo p {
+    font-size: 14px; color: var(--muted); text-align: center;
+    max-width: 380px; line-height: 1.5;
+  }
+
+  .search-wrap {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 0 16px;
+    background: var(--bg);
+    transition: border-color 0.15s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .search-box:focus-within {
+    border-color: var(--teal-border);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .search-box .search-icon {
+    color: var(--dim); flex-shrink: 0;
+    display: flex; align-items: center;
+    margin-right: 10px;
+  }
+  .search-box input {
+    flex: 1; height: 52px;
+    border: none; outline: none;
+    font-size: 15px; font-family: inherit;
+    color: var(--text); background: transparent;
+  }
+  .search-box input::placeholder { color: var(--dim); }
+  .search-box .search-btn {
+    flex-shrink: 0;
+    background: var(--primary); color: #fff;
+    border: none; border-radius: 999px;
+    padding: 8px 18px; font-size: 13px;
+    font-weight: 600; font-family: inherit;
+    cursor: pointer; margin-left: 8px;
+  }
+  .search-box .search-btn:hover { background: #000; }
+
+  /* Suggested questions */
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 600px;
+  }
+  .suggestion {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px; color: var(--muted);
+    cursor: pointer; background: var(--bg);
+    font-family: inherit;
+    transition: all 0.12s;
+  }
+  .suggestion:hover {
+    border-color: var(--teal-border);
+    color: var(--teal);
+    background: var(--teal-bg);
+  }
+
+  /* ── CHAT PAGE ───────────────────────────────────── */
+  .chat-page { flex: 1; display: flex; overflow: hidden; }
+
+  .chat-pane {
+    flex: 1;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .chat-header {
+    height: 52px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 0 24px; flex-shrink: 0;
+  }
+  .chat-header h2 { font-size: 14px; font-weight: 600; color: var(--text); }
+  .btn-new-chat {
+    font-size: 12px; color: var(--muted);
+    padding: 4px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface);
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-new-chat:hover { color: var(--text); }
+
+  .messages {
+    flex: 1; overflow-y: auto;
+    padding: 20px 24px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .msg-user {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px 12px 44px;
+    position: relative; font-size: 13px;
+    color: var(--text); line-height: 1.5;
+  }
+  .msg-user .avatar {
+    position: absolute; left: 10px; top: 10px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--teal-bg); border: 1px solid var(--teal-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; color: var(--teal);
+  }
+  .msg-ai {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px 12px 44px;
+    position: relative; font-size: 13px;
+    color: var(--muted); line-height: 1.5;
+  }
+  .msg-ai .avatar {
+    position: absolute; left: 10px; top: 12px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--teal-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--teal);
+  }
+
+  /* Findings card */
+  .findings-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; overflow: hidden; font-size: 13px;
+  }
+  .findings-header {
+    background: var(--surface);
+    padding: 8px 14px 8px 44px;
+    position: relative;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .findings-header .avatar {
+    position: absolute; left: 10px; top: 8px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--teal-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--teal);
+  }
+  .findings-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .chip {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 10px;
+    font-size: 10px; font-weight: 500; border: 1px solid;
+  }
+  .chip-red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+  .chip-neutral { background: var(--surface); color: var(--muted); border-color: var(--border); }
+  .results-table { width: 100%; border-collapse: collapse; }
+  .results-table thead tr { background: var(--surface); border-bottom: 1px solid var(--border); }
+  .results-table th {
+    padding: 6px 12px; text-align: left;
+    font-size: 10px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .results-table td {
+    padding: 8px 12px; font-size: 11px; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .results-table tr:last-child td { border-bottom: none; }
+  .results-table td.cve { color: var(--link); font-weight: 500; }
+  .results-table td.fix { color: var(--green); font-weight: 500; }
+  .badge-crit {
+    display: inline-block; background: var(--red); color: #fff;
+    font-size: 9px; font-weight: 700;
+    padding: 2px 6px; border-radius: 9px; letter-spacing: 0.04em;
+  }
+  .view-all {
+    padding: 8px 14px 8px 44px;
+    font-size: 12px; font-weight: 600; color: var(--teal);
+    cursor: pointer; border-top: 1px solid var(--border);
+  }
+
+  .input-bar {
+    height: 68px; border-top: 1px solid var(--border);
+    background: var(--bg);
+    display: flex; align-items: center;
+    padding: 0 16px; gap: 10px; flex-shrink: 0;
+  }
+  .input-bar input {
+    flex: 1; height: 40px;
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 0 14px; font-size: 13px; font-family: inherit;
+    color: var(--text); background: var(--bg); outline: none;
+  }
+  .input-bar input::placeholder { color: var(--dim); }
+  .input-bar input:focus { border-color: var(--teal-border); }
+  .btn-send {
+    height: 40px; padding: 0 18px;
+    background: var(--primary); color: #fff;
+    border: none; border-radius: 6px;
+    font-size: 12px; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+  }
+  .btn-send:hover { background: #000; }
+
+  /* Docs pane */
+  .docs-pane {
+    flex: 1; background: var(--sidebar);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .docs-header {
+    height: 52px; background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 0 24px; flex-shrink: 0;
+  }
+  .docs-header h2 { font-size: 14px; font-weight: 600; color: var(--text); }
+  .mcp-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 12px;
+    background: var(--green-bg); border: 1px solid rgba(22,163,74,0.2);
+    font-size: 11px; font-weight: 500; color: var(--green);
+  }
+  .mcp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .docs-search {
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 10px 16px; flex-shrink: 0;
+  }
+  .docs-search input {
+    width: 100%; height: 34px;
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 0 12px; font-size: 13px; font-family: inherit;
+    color: var(--text); background: var(--bg); outline: none;
+  }
+  .docs-search input::placeholder { color: var(--dim); }
+  .ctx-row {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 6px 16px; font-size: 11px; color: var(--muted);
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .ctx-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); flex-shrink: 0; }
+  .docs-cards {
+    flex: 1; overflow-y: auto;
+    padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .doc-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 14px; cursor: pointer;
+  }
+  .doc-card.active { border-color: var(--teal); border-width: 1.5px; }
+  .doc-card:hover { border-color: var(--dim); }
+  .doc-tag {
+    display: inline-block; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 9px;
+    font-size: 9px; font-weight: 500; color: var(--muted);
+    padding: 2px 7px; margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .doc-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .doc-snippet { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .docs-footer { border-top: 1px solid var(--border); padding: 12px 16px; flex-shrink: 0; }
+  .section-label {
+    font-size: 11px; color: var(--dim); font-weight: 500;
+    margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .source-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 0; font-size: 12px;
+  }
+  .source-left { display: flex; align-items: center; gap: 8px; }
+  .source-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .source-name { color: var(--muted); }
+  .source-branch { color: var(--dim); font-size: 11px; }
+  .powered-by {
+    font-size: 11px; color: var(--dim);
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Layout toggle */
+  .layout-toggle {
+    display: flex; align-items: center;
+    border: 1px solid var(--border); border-radius: 6px;
+    overflow: hidden; font-size: 11px; font-weight: 500;
+  }
+  .layout-toggle button {
+    padding: 5px 10px; border: none; background: var(--bg);
+    color: var(--muted); cursor: pointer; font-family: inherit;
+    font-size: 11px; font-weight: 500; display: flex; align-items: center; gap: 4px;
+  }
+  .layout-toggle button.active { background: var(--surface); color: var(--text); }
+  .layout-toggle button + button { border-left: 1px solid var(--border); }
+
+  /* Inline docs (sources) attached to AI message */
+  .sources {
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .sources-label {
+    font-size: 10px; font-weight: 600; color: var(--dim);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .source-cards { display: flex; flex-direction: column; gap: 6px; }
+  .source-card {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--sidebar); cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .source-card:hover { border-color: var(--teal-border); }
+  .source-card .src-tag {
+    flex-shrink: 0; padding: 2px 6px; border-radius: 4px;
+    font-size: 9px; font-weight: 600; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--border);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-top: 1px;
+  }
+  .source-card .src-body { flex: 1; }
+  .source-card .src-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .source-card .src-snippet { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .source-card .src-arrow { color: var(--dim); font-size: 12px; flex-shrink: 0; margin-top: 2px; }
+
+  /* Scan profile card */
+  .profile-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; overflow: hidden; font-size: 13px;
+  }
+  .profile-card-header {
+    background: var(--surface);
+    padding: 8px 14px 8px 44px;
+    position: relative;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .profile-card-header .avatar {
+    position: absolute; left: 10px; top: 8px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--teal-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--teal);
+  }
+  .profile-card-header .profile-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .profile-card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .profile-row {
+    display: flex; align-items: flex-start;
+    gap: 0; font-size: 12px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .profile-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .profile-label { width: 160px; flex-shrink: 0; color: var(--muted); font-weight: 500; padding-top: 1px; }
+  .profile-value { color: var(--text); flex: 1; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 9px;
+    font-size: 11px; font-weight: 500;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .tag.active { background: var(--teal-bg); border-color: var(--teal-border); color: var(--teal); }
+  .tag.inactive { background: var(--surface); color: var(--dim); text-decoration: line-through; }
+  .status-ok { color: var(--green); font-weight: 500; }
+  .status-warn { color: #d97706; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="nav">
+  <div class="nav-right">
+    <span class="nav-docs">Docs</span>
+    <button class="btn-ask-endor" onclick="showChat('Ask Endor')">
+      <span>✦</span> Ask Endor
+    </button>
+    <div class="nav-bell">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </div>
+  </div>
+</nav>
+
+<!-- LANDING PAGE -->
+<div class="page active" id="page-landing">
+  <div class="landing">
+    <div class="landing-logo">
+      <div class="endor-mark">✦</div>
+      <h1>Ask Endor</h1>
+      <p>Ask anything about your security posture. Get instant answers from your findings, repos, and policies.</p>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <div class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </div>
+        <input id="landing-input" type="text" placeholder="Ask anything about your security posture..."
+          onkeydown="if(event.key==='Enter') submitQuery()" />
+        <button class="search-btn" onclick="submitQuery()">Ask</button>
+      </div>
+    </div>
+
+    <div class="suggestions">
+      <button class="suggestion" onclick="submitQuery('List all critical vulnerabilities in the last 30 days')">Critical CVEs last 30 days</button>
+      <button class="suggestion" onclick="submitQuery('Which repos have the most findings?')">Repos with most findings</button>
+      <button class="suggestion" onclick="submitQuery('Show me all HIGH severity findings in api-service')">HIGH findings in api-service</button>
+      <button class="suggestion" onclick="submitQuery('What policies are failing?')">Failing policies</button>
+      <button class="suggestion" onclick="submitQuery('Are there any secrets exposed in my repos?')">Exposed secrets</button>
+      <button class="suggestion" onclick="submitQuery('What is the scan profile for sample-mono-repo?')">Scan profile for sample-mono-repo</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- CHAT PAGE -->
+<div class="page" id="page-chat">
+  <div class="chat-page">
+
+    <!-- LEFT: CHAT -->
+    <div class="chat-pane">
+      <div class="chat-header">
+        <h2>Ask Endor</h2>
+        <button class="btn-new-chat" onclick="showLanding()">+ New chat</button>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="msg-user">
+          <div class="avatar">V</div>
+          <span id="user-query-text"></span>
+        </div>
+
+        <!-- FINDINGS RESPONSE -->
+        <div id="resp-findings">
+        <div class="findings-card">
+          <div class="findings-header">
+            <div class="avatar">✦</div>
+            <span class="findings-title">Found 14 critical findings in the last 30 days</span>
+            <span class="chip chip-red">14 Critical</span>
+            <span class="chip chip-neutral">8 repos affected</span>
+          </div>
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>CVE ID</th>
+                <th>Package</th>
+                <th>Repository</th>
+                <th>Fixed In</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cve">CVE-2024-6387</td>
+                <td>openssh-server 9.2</td>
+                <td>sample-mono-repo</td>
+                <td class="fix">9.8p1</td>
+              </tr>
+              <tr>
+                <td class="cve">CVE-2024-3094</td>
+                <td>xz-utils 5.6.0</td>
+                <td>api-service</td>
+                <td class="fix">5.6.2</td>
+              </tr>
+              <tr>
+                <td class="cve">CVE-2023-44487</td>
+                <td>golang.org/x/net</td>
+                <td>platform-core</td>
+                <td class="fix">0.17.0</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="view-all">View all 14 findings →</div>
+        </div>
+
+        <div class="msg-ai">
+          <div class="avatar">✦</div>
+          I found 14 critical CVEs across 8 repos. The most urgent is CVE-2024-6387 in openssh — a remote code execution vulnerability. Want me to group by repo, show fix PRs, or filter by CVSS score?
+        </div>
+
+        <div class="msg-user">
+          <div class="avatar">V</div>
+          How do I filter findings by CVSS score?
+        </div>
+
+        <div class="msg-ai">
+          <div class="avatar">✦</div>
+          You can filter by CVSS score using the <strong style="color:var(--text)">cvss_v3_severity</strong> field. I found a docs page that covers this in detail.
+          <div class="sources inline-only" style="">
+            <div class="sources-label">Sources</div>
+            <div class="source-cards">
+              <div class="source-card">
+                <span class="src-tag">Filtering</span>
+                <div class="src-body">
+                  <div class="src-title">CVSS Score Filtering Guide</div>
+                  <div class="src-snippet">Use cvss_v3_severity to filter findings by severity level.</div>
+                </div>
+                <span class="src-arrow">↗</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div><!-- end resp-findings -->
+
+        <!-- SCAN PROFILE RESPONSE -->
+        <div id="resp-scan-profile" style="display:none; flex-direction:column; gap:8px;">
+          <div class="profile-card">
+            <div class="profile-card-header">
+              <div class="avatar">✦</div>
+              <span class="profile-title">Scan profile for sample-mono-repo</span>
+              <span class="chip chip-neutral">Last scanned 2h ago</span>
+            </div>
+            <div class="profile-card-body">
+              <div class="profile-row">
+                <div class="profile-label">Profile name</div>
+                <div class="profile-value">default-scan-profile</div>
+              </div>
+              <div class="profile-row">
+                <div class="profile-label">Scan types enabled</div>
+                <div class="profile-value">
+                  <div class="tag-list">
+                    <span class="tag active">SCA</span>
+                    <span class="tag active">Secrets</span>
+                    <span class="tag active">AI Models</span>
+                    <span class="tag active">GitHub Actions</span>
+                    <span class="tag inactive">SAST</span>
+                  </div>
+                </div>
+              </div>
+              <div class="profile-row">
+                <div class="profile-label">Trigger</div>
+                <div class="profile-value">Push to main · Pull requests</div>
+              </div>
+              <div class="profile-row">
+                <div class="profile-label">Last scan status</div>
+                <div class="profile-value"><span class="status-ok">✓ Completed</span> &nbsp;·&nbsp; 14s duration</div>
+              </div>
+              <div class="profile-row">
+                <div class="profile-label">Languages detected</div>
+                <div class="profile-value">
+                  <div class="tag-list">
+                    <span class="tag">Go</span>
+                    <span class="tag">Python</span>
+                    <span class="tag">TypeScript</span>
+                  </div>
+                </div>
+              </div>
+              <div class="profile-row">
+                <div class="profile-label">Policy violations</div>
+                <div class="profile-value"><span class="status-warn">3 blocking · 7 non-blocking</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="msg-ai">
+            <div class="avatar">✦</div>
+            SAST scanning is disabled on this repo. Want me to show you how to enable it, or pull up the full policy violation list?
+            <div class="sources inline-only" style="">
+              <div class="sources-label">Sources</div>
+              <div class="source-cards">
+                <div class="source-card">
+                  <span class="src-tag">Config</span>
+                  <div class="src-body">
+                    <div class="src-title">Scan Profile Configuration</div>
+                    <div class="src-snippet">How to enable and configure scan types for a repository.</div>
+                  </div>
+                  <span class="src-arrow">↗</span>
+                </div>
+                <div class="source-card">
+                  <span class="src-tag">SAST</span>
+                  <div class="src-body">
+                    <div class="src-title">Enabling SAST Scanning</div>
+                    <div class="src-snippet">Step-by-step guide to enabling static analysis on your repos.</div>
+                  </div>
+                  <span class="src-arrow">↗</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- end resp-scan-profile -->
+
+      </div>
+
+      <div class="input-bar">
+        <input type="text" placeholder="Ask a follow-up..." />
+        <button class="btn-send">Send</button>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<script>
+  function showChat(query) {
+    document.getElementById('page-landing').classList.remove('active');
+    document.getElementById('page-chat').classList.add('active');
+    if (query) document.getElementById('user-query-text').textContent = query;
+
+    const isScanProfile = query && query.toLowerCase().includes('scan profile');
+    document.getElementById('resp-findings').style.display = isScanProfile ? 'none' : 'flex';
+    document.getElementById('resp-findings').style.flexDirection = 'column';
+    document.getElementById('resp-scan-profile').style.display = isScanProfile ? 'flex' : 'none';
+    document.getElementById('resp-scan-profile').style.flexDirection = isScanProfile ? 'column' : 'none';
+  }
+
+  function showLanding() {
+    document.getElementById('page-chat').classList.remove('active');
+    document.getElementById('page-landing').classList.add('active');
+    document.getElementById('landing-input').value = '';
+  }
+
+  function submitQuery(text) {
+    const q = text || document.getElementById('landing-input').value.trim();
+    if (!q) return;
+    showChat(q);
+  }
+</script>
+
+</body>
+</html>
